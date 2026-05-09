@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadr — AI-assistenten för fastighetsmäklare</title>
+<meta name="description" content="Leadr följer upp dina leads, bokar visningar och kommunicerar i ditt namn — dygnet runt, via SMS, på svenska.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   LEADR — Design Tokens
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  /* ── Palette ── */
+  --bg: #08080D;
+  --bg-elevated: #0F0F18;
+  --bg-card: rgba(255,255,255,0.025);
+  --bg-card-hover: rgba(255,255,255,0.05);
+  --text: #FFFFFF;
+  --text-secondary: #B0B0C8;
+  --text-tertiary: #9494B0;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.12);
+  --accent: #6C5CE7;
+  --accent-bright: #A78BFA;
+  --accent-glow: rgba(108, 92, 231, 0.15);
+  --accent-glow-strong: rgba(108, 92, 231, 0.35);
+  --green: #22D3EE;
+  --green-muted: rgba(34, 211, 238, 0.12);
+  --lime: #BEF264;
+  --lime-muted: rgba(190, 242, 100, 0.1);
+
+  /* ── Radius ── */
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --radius-pill: 100px;
+
+  /* ── Typography ── */
+  --font-display: 'League Spartan', sans-serif;
+  --font-body: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Type scale — modular 1.25 */
+  --text-xs: 14px;    /* labels, badges */
+  --text-sm: 14px;    /* captions, meta */
+  --text-base: 16px;  /* body copy */
+  --text-md: 17px;    /* slightly larger body */
+  --text-lg: 19px;    /* lead paragraphs */
+
+  /* Display scale — League Spartan */
+  --display-sm: 20px;   /* card h3 */
+  --display-md: clamp(24px, 3vw, 32px);  /* sub-headings */
+  --display-lg: clamp(36px, 4.5vw, 56px); /* section h2 */
+  --display-xl: clamp(52px, 6vw, 80px);   /* hero h1 */
+
+  /* ── Motion ── */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══ Reset ═══ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.65;
+  background: var(--bg);
+  color: var(--text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ═══ Base type ═══ */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--text);
+  line-height: 1.05;
+  font-weight: 800;
+}
+
+p { max-width: 65ch; }
+
+strong { font-weight: 700; color: var(--text); }
+
+::selection { background: var(--accent); color: white; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 768px) { .container { padding: 0 20px; } }
+
+/* ═══ Grain ═══ */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUTTONS — All use dark text
+   ═══════════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  text-decoration: none !important;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+  color: #08080D !important;
+}
+.btn svg { transition: transform 0.2s; }
+.btn:hover svg { transform: translateX(4px); }
+
+.btn-primary {
+  background: var(--lime);
+  color: #08080D !important;
+  box-shadow: 0 0 0 1px rgba(190,242,100,0.2), 0 8px 32px rgba(190,242,100,0.12);
+  transition: all 0.3s var(--ease);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+a.btn-primary,
+a.btn-primary:hover,
+a.btn-primary:visited {
+  background: #d4f97a;
+  color: #08080D !important;
+  box-shadow: 0 0 0 1px rgba(190,242,100,0.4), 0 16px 48px rgba(190,242,100,0.18);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.btn-primary:active,
+a.btn-primary:active {
+  transform: scale(0.95) translateY(1px);
+  box-shadow: 0 0 0 1px rgba(190,242,100,0.3), 0 4px 12px rgba(190,242,100,0.1);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover,
+a.btn-ghost:hover {
+  background: rgba(255,255,255,0.1);
+  color: var(--text) !important;
+  border-color: var(--border-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAV
+   ═══════════════════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; width: 100%;
+  z-index: 100;
+  padding: 20px 0;
+  transition: all 0.4s var(--ease);
+}
+nav.scrolled {
+  padding: 12px 0;
+  background: rgba(8, 8, 13, 0.8);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent) 0%, #8B5CF6 100%);
+  border-radius: 11px;
+  display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 20px; color: white;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+.nav-links a {
+  color: var(--text-tertiary);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--accent-bright);
+  transition: width 0.3s var(--ease);
+}
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  padding: 10px 28px !important;
+  background: var(--text) !important;
+  color: #08080D !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700 !important;
+  font-size: var(--text-sm) !important;
+  transition: all 0.25s var(--ease) !important;
+}
+.nav-cta:hover {
+  background: var(--lime) !important;
+  color: #08080D !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(190, 242, 100, 0.2);
+}
+.nav-cta::after { display: none !important; }
+
+.hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--text); margin: 5px 0; border-radius: 2px; }
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hamburger { display: block; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════════════════════════ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 80px 0 60px;
+  overflow: hidden;
+}
+
+/* Atmospheric BG */
+.hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.5; }
+.hero-orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent-glow-strong) 0%, transparent 70%);
+  top: -15%; left: -10%;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.hero-orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(190, 242, 100, 0.08) 0%, transparent 70%);
+  bottom: -10%; right: -5%;
+  animation: orbFloat 25s ease-in-out infinite reverse;
+}
+.hero-orb-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.06) 0%, transparent 70%);
+  top: 30%; left: 45%;
+  animation: orbFloat 18s ease-in-out infinite 5s;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black, transparent);
+}
+
+.hero-layout {
+  position: relative; z-index: 2;
+  display: grid !important;
+  grid-template-columns: 1fr 440px !important;
+  gap: 48px !important;
+  align-items: center !important;
+}
+@media (max-width: 1024px) {
+  .hero-layout { grid-template-columns: 1fr !important; gap: 56px !important; }
+}
+
+/* ── Hero text ── */
+.hero-content { text-align: left; }
+
+.hero-overline {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeUp 0.8s 0.2s var(--ease) forwards;
+}
+.hero-overline-dot {
+  width: 8px; height: 8px;
+  background: var(--lime);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(190, 242, 100, 0.5);
+  animation: pulse 2.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(190, 242, 100, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(190, 242, 100, 0.8), 0 0 40px rgba(190, 242, 100, 0.2); }
+}
+.hero-overline-text {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+.hero h1 {
+  font-size: var(--display-xl);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -3px;
+  color: var(--text);
+  margin-bottom: 24px;
+  text-align: left;
+  opacity: 0; animation: fadeUp 0.8s 0.35s var(--ease) forwards;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--lime) 0%, #4ADE80 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+  color: #B0B0C8 !important;
+  max-width: 500px;
+  margin-bottom: 36px;
+  text-align: left;
+  opacity: 0; animation: fadeUp 0.8s 0.5s var(--ease) forwards;
+}
+
+.hero-actions {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  margin-bottom: 52px;
+  opacity: 0; animation: fadeUp 0.8s 0.65s var(--ease) forwards;
+}
+
+/* ── Hero stats ── */
+.hero-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0 !important;
+  opacity: 0; animation: fadeUp 0.8s 0.8s var(--ease) forwards;
+}
+.hero-metric {
+  padding: 0 24px 0 0;
+  text-align: left;
+}
+.hero-metric + .hero-metric {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+.hero-metric-num {
+  font-family: var(--font-display) !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.5px !important;
+  color: #FFFFFF !important;
+  white-space: nowrap !important;
+}
+.hero-metric-label {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #9494B0 !important;
+  margin-top: 8px !important;
+  letter-spacing: 0.3px !important;
+}
+@media (max-width: 768px) {
+  .hero-metrics { grid-template-columns: repeat(3, 1fr) !important; gap: 0 !important; }
+  .hero-metric { padding: 0 16px 0 0; }
+  .hero-metric + .hero-metric { padding-left: 16px; }
+  .hero-metric-num { font-size: 26px !important; }
+  .hero { padding: 60px 0 60px; }
+}
+
+/* ── Phone ── */
+.phone-col {
+  display: flex !important; justify-content: center !important;
+  opacity: 0; animation: phoneIn 1s 0.6s var(--ease) forwards;
+}
+@keyframes phoneIn {
+  from { opacity: 0; transform: translateY(40px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.phone { position: relative; width: 340px; }
+.phone-glow {
+  position: absolute;
+  width: 300px; height: 300px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--accent-glow-strong) 0%, transparent 60%);
+  filter: blur(60px);
+  pointer-events: none; z-index: 0;
+}
+.phone-body {
+  position: relative; z-index: 1;
+  background: var(--bg-elevated);
+  border-radius: 40px;
+  border: 1.5px solid var(--border-hover);
+  padding: 14px;
+  box-shadow: 0 60px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.phone-notch { width: 100px; height: 5px; background: rgba(255,255,255,0.08); border-radius: 100px; margin: 0 auto 14px; }
+.phone-screen {
+  background: var(--bg); border-radius: 28px;
+  padding: 24px 18px; min-height: 470px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.ph-header {
+  display: flex !important; align-items: center !important; gap: 14px !important;
+  padding-bottom: 18px; margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.ph-avatar {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--accent) 0%, #8B5CF6 100%);
+  border-radius: 14px; display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 20px; color: white;
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+.ph-name {
+  font-family: var(--font-body);
+  font-weight: 700; font-size: var(--text-base); color: var(--text);
+}
+.ph-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: var(--text-xs); color: var(--green); font-weight: 600;
+  margin-top: 2px;
+}
+.ph-status-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px rgba(34, 211, 238, 0.5); }
+
+.chat { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+.bubble {
+  max-width: 82%; padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm); font-weight: 400;
+  line-height: 1.5; border-radius: 20px;
+  opacity: 0; transform: translateY(12px);
+  animation: bubbleIn 0.5s var(--ease) forwards;
+}
+.bubble:nth-child(1) { animation-delay: 0.9s; }
+.bubble:nth-child(2) { animation-delay: 2s; }
+.bubble:nth-child(3) { animation-delay: 3.2s; }
+.bubble:nth-child(4) { animation-delay: 4.2s; }
+.bubble:nth-child(5) { animation-delay: 5.4s; }
+.bubble:nth-child(6) { animation-delay: 6.2s; }
+@keyframes bubbleIn { to { opacity: 1; transform: translateY(0); } }
+
+.bubble-ai {
+  align-self: flex-start; color: var(--text);
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-bottom-left-radius: 6px;
+}
+.bubble-user {
+  align-self: flex-end; color: white;
+  background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+  border-bottom-right-radius: 6px;
+}
+.bubble-time { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+.bubble-user .bubble-time { color: rgba(255,255,255,0.5); text-align: right; }
+
+.typing {
+  align-self: flex-start; display: inline-flex; gap: 5px;
+  padding: 14px 20px;
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: 20px; border-bottom-left-radius: 6px;
+  opacity: 0; animation: bubbleIn 0.4s 2.6s var(--ease) forwards;
+}
+.typing i { width: 7px; height: 7px; background: var(--text-tertiary); border-radius: 50%; display: block; animation: bounce 1.4s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+.phone-notif {
+  position: absolute; bottom: 40px; left: -60px; z-index: 3;
+  background: var(--bg-elevated); border: 1px solid var(--border-hover);
+  border-radius: 16px; padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  opacity: 0; animation: notifIn 0.6s 7s var(--ease) forwards;
+}
+@keyframes notifIn { from { opacity: 0; transform: translateX(-20px) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+.notif-icon { width: 44px; height: 44px; background: var(--lime-muted); border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.notif-icon svg { width: 22px; height: 22px; stroke: var(--lime); fill: none; stroke-width: 2; }
+.notif-label { font-size: var(--text-xs); color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.notif-val {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); margin-top: 2px;
+}
+@media (max-width: 1024px) { .phone-notif { left: -20px; bottom: 20px; } }
+@media (max-width: 768px) {
+  .phone-notif { position: relative; left: auto; bottom: auto; margin-top: 16px; justify-content: center; }
+  .phone { width: 300px; }
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════════════════════════════════════════════════
+   TRUST STRIP
+   ═══════════════════════════════════════════════════════════ */
+.trust { padding: 36px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.trust-inner { display: flex !important; align-items: center !important; justify-content: center !important; gap: 56px !important; flex-wrap: wrap !important; }
+.trust-item {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--font-body);
+  font-size: 16px !important; font-weight: 600 !important;
+  color: #B0B0C8 !important;
+  letter-spacing: 0.2px;
+}
+.trust-icon {
+  width: 42px; height: 42px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); display: grid; place-items: center;
+  transition: all 0.3s;
+}
+.trust-item:hover .trust-icon { border-color: var(--border-hover); background: var(--bg-card-hover); }
+.trust-icon svg { width: 20px; height: 20px; stroke: #B0B0C8; fill: none; stroke-width: 1.5; }
+@media (max-width: 768px) {
+  .trust-inner {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    justify-items: start;
+  }
+  .trust-item { font-size: var(--text-xs); gap: 10px; }
+  .trust-icon { width: 36px; height: 36px; }
+  .trust-icon svg { width: 16px; height: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHARED SECTION TYPOGRAPHY
+   ═══════════════════════════════════════════════════════════ */
+.section-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  margin-bottom: 28px;
+  text-align: left !important;
+}
+.section-label::before {
+  content: ''; width: 28px; height: 1.5px;
+  background: var(--accent); border-radius: 2px;
+}
+
+.section-heading {
+  font-family: var(--font-display) !important;
+  font-size: var(--display-lg) !important;
+  font-weight: 800 !important;
+  line-height: 1.0 !important;
+  letter-spacing: -2px !important;
+  color: var(--text) !important;
+  margin-bottom: 20px !important;
+  text-align: left !important;
+}
+
+.section-desc {
+  font-family: var(--font-body) !important;
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.7 !important;
+  max-width: 520px !important;
+  text-align: left !important;
+  margin-left: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WHY LEADR
+   ═══════════════════════════════════════════════════════════ */
+/* ── Why Leadr — bento grid ── */
+.why { padding: 80px 0; }
+
+.why .section-label,
+.why .section-heading,
+.why .section-desc {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+.why-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin-top: 32px !important;
+}
+
+.why-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  transition: all 0.35s var(--ease);
+  position: relative;
+  text-align: left !important;
+}
+.why-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+/* Hero card — full width */
+.why-card-hero {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(108,92,231,0.06) 0%, rgba(190,242,100,0.03) 100%);
+  border-color: rgba(108,92,231,0.12);
+  padding: 48px 40px !important;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 0 48px;
+}
+.why-card-hero:hover {
+  border-color: rgba(108,92,231,0.2);
+  background: linear-gradient(135deg, rgba(108,92,231,0.08) 0%, rgba(190,242,100,0.04) 100%);
+}
+
+.why-card-badge {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-self: flex-start;
+  justify-self: flex-start;
+  padding: 5px 14px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(108,92,231,0.15);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-bright);
+  margin-bottom: 24px !important;
+}
+
+.why-card-hero h3 {
+  grid-column: 1;
+  font-family: var(--font-display) !important;
+  font-size: clamp(24px, 3vw, 32px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -1px !important;
+  color: var(--text) !important;
+  line-height: 1.1 !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+.why-card-hero > p {
+  grid-column: 1;
+  font-family: var(--font-body) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.75 !important;
+  text-align: left !important;
+  margin-top: 16px !important;
+  margin-bottom: 0 !important;
+  max-width: 100% !important;
+}
+
+.why-stats {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  display: flex;
+  gap: 40px;
+  align-self: center;
+  justify-self: start;
+  padding: 32px 0 32px 48px;
+  border-left: 1px solid var(--border);
+}
+.why-stat-val {
+  font-family: var(--font-display) !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1px !important;
+  color: var(--lime) !important;
+  line-height: 1 !important;
+  text-align: left !important;
+}
+.why-stat-label {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #9494B0 !important;
+  margin-top: 6px !important;
+  text-align: left !important;
+}
+
+/* Small cards */
+.why-card:not(.why-card-hero) {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px !important;
+}
+.why-card:not(.why-card-hero) .why-icon {
+  width: 48px; height: 48px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(108,92,231,0.1);
+  border-radius: 13px;
+  display: grid; place-items: center;
+  font-size: 22px;
+  margin-bottom: 20px !important;
+  flex-shrink: 0;
+}
+.why-card:not(.why-card-hero) h3 {
+  font-family: var(--font-display) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.3px !important;
+  color: #FFFFFF !important;
+  margin-bottom: 8px !important;
+  text-align: left !important;
+  line-height: 1.2 !important;
+}
+.why-card:not(.why-card-hero) p {
+  font-family: var(--font-body) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.7 !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 1024px) {
+  .why-card-hero {
+    grid-template-columns: 1fr;
+    padding: 36px 28px !important;
+  }
+  .why-stats {
+    grid-column: 1;
+    grid-row: auto;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 24px 0 0 0;
+    margin-top: 24px;
+  }
+}
+@media (max-width: 768px) {
+  .why-grid { grid-template-columns: 1fr !important; }
+  .why-stats { gap: 24px; flex-wrap: wrap; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FEATURES
+   ═══════════════════════════════════════════════════════════ */
+.features { padding: 80px 0; position: relative; }
+.features::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 50% 40% at 50% 0%, var(--accent-glow) 0%, transparent 100%);
+  pointer-events: none;
+}
+.feat-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; margin-top: 36px !important; }
+@media (max-width: 768px) { .feat-grid { grid-template-columns: 1fr !important; } }
+
+.feat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 36px 30px;
+  transition: all 0.4s var(--ease);
+  position: relative; overflow: hidden;
+  text-align: left !important;
+}
+.feat-card::after {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 100%; height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-bright) 50%, transparent 100%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.feat-card:hover {
+  background: var(--bg-card-hover); border-color: var(--border-hover);
+  transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.feat-card:hover::after { opacity: 1; }
+
+.feat-icon {
+  width: 52px; height: 52px;
+  background: var(--accent-glow); border: 1px solid rgba(108, 92, 231, 0.15);
+  border-radius: 14px; display: grid; place-items: center;
+  font-size: 26px; margin-bottom: 24px;
+}
+.feat-card h3 {
+  font-family: var(--font-display) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.3px !important;
+  color: #FFFFFF !important;
+  margin-bottom: 10px !important;
+  text-align: left !important;
+}
+.feat-card p {
+  font-family: var(--font-body) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.7 !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HOW IT WORKS
+   ═══════════════════════════════════════════════════════════ */
+.how { padding: 80px 0; }
+.how-header { text-align: left; }
+
+.steps-track {
+  display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+  gap: 20px !important; margin-top: 36px !important; position: relative;
+}
+.steps-track::before {
+  content: ''; position: absolute;
+  top: 32px; left: 64px; right: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--lime) 100%);
+  opacity: 0.15;
+}
+@media (max-width: 768px) {
+  .steps-track { grid-template-columns: 1fr !important; }
+  .steps-track::before { display: none !important; }
+}
+
+.step { text-align: center; }
+.step-num {
+  width: 56px; height: 56px;
+  background: var(--bg); border: 1.5px solid var(--border-hover);
+  border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  color: var(--accent-bright);
+  margin: 0 auto 20px; position: relative; z-index: 2;
+  transition: all 0.3s;
+}
+.step:hover .step-num { border-color: var(--accent); box-shadow: 0 0 24px var(--accent-glow); }
+.step h4 {
+  font-family: var(--font-display);
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px;
+  color: #FFFFFF !important;
+  margin-bottom: 10px !important;
+}
+.step p {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.7 !important;
+  max-width: 260px; margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BIG NUMBERS
+   ═══════════════════════════════════════════════════════════ */
+.numbers { padding: 80px 0; }
+.numbers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 768px) { .numbers-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.num-card {
+  text-align: center; padding: 40px 20px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: all 0.3s;
+}
+.num-card:hover { border-color: var(--border-hover); }
+.num-val {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 56px) !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -2px !important;
+  color: #FFFFFF !important;
+  margin-bottom: 12px !important;
+}
+.num-label {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.5 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRICING
+   ═══════════════════════════════════════════════════════════ */
+.pricing { padding: 80px 0; position: relative; }
+.pricing::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 50% 30% at 50% 100%, var(--lime-muted) 0%, transparent 100%);
+  pointer-events: none;
+}
+.pricing-header { text-align: left; }
+
+.pricing-grid {
+  display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+  gap: 16px !important; margin-top: 36px !important;
+  position: relative; z-index: 2;
+}
+@media (max-width: 768px) { .pricing-grid { grid-template-columns: 1fr !important; max-width: 420px; } }
+@media (max-width: 768px) {
+  .trust, .features, .faq, .sms-insight { display: none !important; }
+  .cta .cta-box { text-align: center !important; }
+  .cta .cta-box * { text-align: center !important; }
+  .cta .btn { margin: 0 auto !important; }
+  .pricing-header .section-heading { display: none !important; }
+  .how { padding: 40px 0 !important; }
+}
+
+.p-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 40px 32px;
+  position: relative; transition: all 0.4s var(--ease);
+  text-align: left !important;
+}
+.p-card:hover { border-color: var(--border-hover); }
+.p-card.pop {
+  border-color: var(--accent);
+  background: rgba(108, 92, 231, 0.04);
+  box-shadow: 0 0 60px var(--accent-glow);
+}
+.p-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  padding: 5px 20px;
+  background: linear-gradient(135deg, var(--accent) 0%, #8B5CF6 100%);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  border-radius: var(--radius-pill);
+}
+
+.p-tier {
+  font-family: var(--font-body);
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: #9494B0 !important;
+  margin-bottom: 16px;
+  text-align: left !important;
+}
+.p-price { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; justify-content: flex-start !important; }
+.p-amount {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4vw, 52px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.p-per {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #9494B0 !important;
+}
+.p-desc {
+  font-size: 16px !important;
+  color: #B0B0C8 !important;
+  margin-bottom: 32px;
+  line-height: 1.6;
+  text-align: left !important;
+}
+.p-features {
+  list-style: none; display: flex; flex-direction: column; gap: 14px;
+  margin-bottom: 36px;
+}
+.p-features li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.5;
+}
+.p-features li::before {
+  content: '✓'; color: var(--lime);
+  font-weight: 900; flex-shrink: 0; margin-top: 1px;
+}
+
+.p-btn {
+  display: block; width: 100%; padding: 15px;
+  text-align: center; border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 700; font-size: var(--text-sm);
+  text-decoration: none !important; border: none; cursor: pointer;
+  transition: all 0.25s var(--ease);
+  color: #08080D !important;
+}
+.p-btn-outline {
+  background: var(--text);
+  color: #08080D !important;
+  border: 1px solid transparent;
+}
+.p-btn-outline:hover,
+a.p-btn-outline:hover { background: var(--lime); color: #08080D !important; transform: translateY(-1px); }
+.p-btn-fill {
+  background: var(--lime);
+  color: #08080D !important;
+}
+.p-btn-fill:hover,
+a.p-btn-fill:hover { filter: brightness(1.1); color: #08080D !important; transform: translateY(-1px); }
+
+/* ═══════════════════════════════════════════════════════════
+   FAQ
+   ═══════════════════════════════════════════════════════════ */
+.faq { padding: 80px 0; }
+.faq-header { text-align: left; }
+
+.faq-list {
+  max-width: 720px; margin-top: 32px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.faq-item {
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow: hidden; transition: border-color 0.3s;
+}
+.faq-item:hover { border-color: var(--border-hover); }
+.faq-q {
+  width: 100%; padding: 22px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+  background: none; border: none; text-align: left;
+  transition: background 0.2s;
+}
+.faq-q:hover { background: var(--bg-card); }
+.faq-chevron {
+  width: 18px; height: 18px;
+  stroke: var(--text-tertiary); fill: none; stroke-width: 2;
+  transition: transform 0.3s var(--ease); flex-shrink: 0;
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease), padding 0.4s var(--ease); }
+.faq-item.open .faq-a { max-height: 300px; padding: 0 24px 22px; }
+.faq-a p {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: #B0B0C8 !important;
+  line-height: 1.75 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CTA
+   ═══════════════════════════════════════════════════════════ */
+.cta { padding: 40px 0 80px; }
+.cta-box {
+  position: relative;
+  background: linear-gradient(135deg, var(--accent) 0%, #4338CA 40%, #7C3AED 100%);
+  border-radius: 28px; padding: 56px 56px;
+  text-align: center; overflow: hidden;
+}
+.cta-box::before {
+  content: ''; position: absolute;
+  top: -50%; right: -30%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 50%);
+  pointer-events: none;
+}
+.cta-box::after {
+  content: ''; position: absolute;
+  bottom: -40%; left: -20%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(190, 242, 100, 0.08), transparent 50%);
+  pointer-events: none;
+}
+.cta-box h2 {
+  font-family: var(--font-display);
+  font-size: var(--display-lg);
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: var(--text);
+  margin-bottom: 16px;
+  position: relative; z-index: 2;
+}
+.cta-box p {
+  font-family: var(--font-body);
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  color: rgba(255,255,255,0.85) !important;
+  max-width: 460px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+  position: relative; z-index: 2;
+}
+.cta-box .btn {
+  position: relative; z-index: 2;
+  background: white;
+  color: #08080D !important;
+  font-weight: 800;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+}
+.cta-box .btn:hover,
+.cta-box a.btn:hover {
+  background: var(--lime);
+  color: #08080D !important;
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════ */
+footer { padding: 40px 0 32px; border-top: 1px solid var(--border); }
+.footer-inner { display: flex !important; justify-content: center !important; align-items: center !important; flex-wrap: wrap !important; gap: 16px !important; }
+@media (max-width: 768px) {
+  .footer-inner { flex-direction: column !important; text-align: center !important; align-items: center !important; gap: 16px !important; }
+  .footer-links { justify-content: center !important; flex-wrap: wrap !important; gap: 12px 24px !important; padding: 0 !important; margin: 0 !important; }
+  .footer-links li { text-align: center !important; }
+  .footer-copy { text-align: center !important; width: 100% !important; }
+  .cta { padding: 20px 0 40px !important; }
+  .cta-box { padding: 40px 24px !important; }
+}
+.footer-copy {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  color: #9494B0 !important;
+}
+.footer-links { display: flex !important; gap: 28px !important; list-style: none !important; justify-content: center !important; flex-wrap: wrap !important; }
+.footer-links a {
+  font-family: var(--font-body);
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #9494B0 !important;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: #FFFFFF !important; }
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+@media (max-width: 768px) {
+  .modal-overlay { align-items: flex-start; padding: 60px 16px 24px; }
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal-overlay.open .modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hover);
+  border-radius: 24px;
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  transform: scale(0.92) translateY(20px);
+  opacity: 0;
+  transition: all 0.4s var(--ease);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 80px var(--accent-glow);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: none; border: none;
+  color: var(--text-tertiary);
+  cursor: pointer; padding: 8px;
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.modal-close:hover {
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+}
+
+.modal-header { text-align: center; margin-bottom: 32px; }
+.modal-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent) 0%, #8B5CF6 100%);
+  border-radius: 16px;
+  display: inline-grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 24px; color: white;
+  box-shadow: 0 8px 24px var(--accent-glow);
+  margin-bottom: 20px;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.modal-desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  max-width: 100%;
+}
+
+.modal-form { display: flex; flex-direction: column; gap: 18px; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-tertiary);
+}
+.form-group input {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  outline: none;
+  transition: all 0.25s var(--ease);
+  -webkit-appearance: none;
+}
+.form-group input::placeholder { color: var(--text-tertiary); font-weight: 400; }
+.form-group input:focus {
+  border-color: var(--accent);
+  background: rgba(108, 92, 231, 0.04);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-submit {
+  margin-top: 8px;
+  padding: 16px;
+  background: var(--lime);
+  color: #08080D !important;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 800;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.form-submit:hover {
+  background: #d4f97a;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(190,242,100,0.2);
+}
+.form-submit:active {
+  transform: scale(0.95) translateY(1px);
+  transition: transform 0.1s ease;
+}
+.form-submit.loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
+.form-submit.loading svg {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.modal-success { text-align: center; padding: 20px 0; }
+.success-check {
+  width: 64px; height: 64px;
+  background: var(--lime-muted);
+  color: var(--lime);
+  border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font-size: 28px; font-weight: 900;
+  margin-bottom: 20px;
+  animation: popIn 0.4s var(--ease);
+}
+@keyframes popIn {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.modal-success h3 {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 800;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.modal-success p {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  max-width: 100%;
+}
+
+.modal-footer-text {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: 24px;
+  letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body>
+
+
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="container">
+    <div class="hero-layout">
+      <div class="hero-content">
+        <div class="hero-overline">
+          <span class="hero-overline-dot"></span>
+          <span class="hero-overline-text">Leadr. AI-Assistent för fastighetsmäklare</span>
+        </div>
+        <h1>50 timmars jobb<br>på <em>50 minuter!</em></h1>
+        <p class="hero-sub">Leadr Mäklarassistent som följer upp leads, möten, visningar och bud. Smidig SMS-kommunikation med både Säljare och Köpare — full transparens hela vägen fram till avslut. Superassistenten som konverserar optimalt med alla involverade. 100% perfektion i realtid.</p>
+        <div class="hero-actions">
+          <a href="javascript:void(0)" class="btn btn-primary" data-modal>
+            Testa Leadr kostnadsfritt
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#how" class="btn btn-ghost">Så funkar det</a>
+        </div>
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <div class="hero-metric-num">5–40 h</div>
+            <div class="hero-metric-label">Resursökning per vecka/mäklare</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-num">10x</div>
+            <div class="hero-metric-label">Effektivare</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-num">24 / 7</div>
+            <div class="hero-metric-label">Alltid tillgänglig</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <div class="phone">
+          <div class="phone-glow"></div>
+          <div class="phone-body">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ph-header">
+                <div class="ph-avatar">L</div>
+                <div>
+                  <div class="ph-name">Leadr · SMS</div>
+                  <div class="ph-status"><span class="ph-status-dot"></span> Aktiv</div>
+                </div>
+              </div>
+              <div class="chat">
+                <div class="bubble bubble-ai">Hej Emma! Tack för visat intresse för Storgatan 12. Vill du boka en privat visning?<div class="bubble-time">Leadr · just nu</div></div>
+                <div class="bubble bubble-user">Ja gärna! Finns det tider på helgen?</div>
+                <div class="typing"><i></i><i></i><i></i></div>
+                <div class="bubble bubble-ai">Absolut! Söndag kl 13:00 eller 15:00 — vad passar dig bäst? 🏡<div class="bubble-time">Leadr · just nu</div></div>
+                <div class="bubble bubble-user">Kl 13 passar perfekt!</div>
+                <div class="bubble bubble-ai">Bokat! Du får en påminnelse imorgon. Ses på söndag!<div class="bubble-time">Leadr · just nu</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-notif">
+            <div class="notif-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div><div class="notif-label">Bokade visningar</div><div class="notif-val">24 denna vecka</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="trust">
+  <div class="container">
+    <div class="trust-inner">
+
+      <div class="trust-item"><div class="trust-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>Byggt speciellt för fastighetsmäklare</div>
+      <div class="trust-item"><div class="trust-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>SMS med perfekt tonalitet</div>
+      <div class="trust-item"><div class="trust-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>Smart dokumentservice för spekulanter</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY LEADR -->
+<section class="why" id="problem">
+  <div class="container">
+    <div class="section-label">Varför Leadr</div>
+    <h2 class="section-heading">Jobba enklare, fokusera<br>på det du är bäst på</h2>
+    <p class="section-desc">Låt Leadr ta hand om tidsbovarna, uppföljning, dokumenthantering, långa mailtrådar, m.m. Med Leadr får du en assistent med totalt fokus på affären.</p>
+
+    <div class="why-grid">
+      <div class="why-card why-card-hero">
+        <div class="why-card-badge">Kärnfunktion</div>
+        <h3>Den perfekta assistenten — dygnet runt</h3>
+        <p>Leadr integrerar sig smidigt i dina befintliga processer och jobbar 24/7 i bakgrunden med 100% fullt fokus på affären. Stämmer av förutsättningarna och följer upp resultat. Optimalt fokus dygnet runt.</p>
+        <div class="why-stats">
+          <div class="why-stat">
+            <div class="why-stat-val">24/7</div>
+            <div class="why-stat-label">Alltid aktiv</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-val">&lt;3s</div>
+            <div class="why-stat-label">Svarstid</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-val">100%</div>
+            <div class="why-stat-label">Uppföljningsgrad</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon">💬</div>
+        <h3>Kommunikation med alla parter</h3>
+        <p>Med Leadr konverserar hela byrån med köpare, säljare och intressenter parallellt — full transparens hela vägen fram till avslut.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon">📋</div>
+        <h3>Dokumenthantering & sammanställning</h3>
+        <p>Leadr dokumenterar, sammanställer och sorterar automatiskt all kommunikation, hanterar utskick och rapportering. Allt smidigt överblickbart och lätt tillgängligt — utan manuellt extra arbete.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <h3>Maximal effektivitet</h3>
+        <p>Varje uppgift utförs med precision i realtid. Ingen väntetid, inga mänskliga missar, inga bortglömda ärenden.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon">🤝</div>
+        <h3>Bättre service & kundnöjdhet</h3>
+        <p>Snabbare svar och tätare uppföljning ger nöjdare kunder — som i sin tur rekommenderar dig vidare.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon">🎯</div>
+        <h3>Fokus på avslut</h3>
+        <p>När admin sköter sig själv kan du lägga all energi på visningar, förhandlingar och kontraktsskrivning — där provisionen sitter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-label">Funktioner</div>
+    <h2 class="section-heading">Allt du behöver.<br>Inget du inte gör.</h2>
+    <p class="section-desc">Två AI-agenter — en för köpare, en för säljare — som jobbar parallellt i bakgrunden.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">💬</div><h3>Automatisk uppföljning</h3><p>Kontaktar spekulanter direkt efter visat intresse. Personliga SMS i ditt namn — inte generiska massutskick.</p></div>
+      <div class="feat-card"><div class="feat-icon">📅</div><h3>Visningsbokning</h3><p>Bokar visningar, skickar bekräftelser och påminnelser — synkat med din kalender. Du slipper SMS-pingpongen.</p></div>
+      <div class="feat-card"><div class="feat-icon">🎯</div><h3>Lead-kvalificering</h3><p>Ställer rätt frågor, sorterar och flaggar bud efter intressenivå. Optimalt fokus — Leadr håller koll på objekten, köparna och att din kund får rätt pris.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔔</div><h3>Budbevakning</h3><p>Automatisk detektion av budintresse. Inget bud missas — inte ens kl 23 på en söndag.</p></div>
+      <div class="feat-card"><div class="feat-icon">🤝</div><h3>Din ton, din profil</h3><p>Leadr lär sig hur just du kommunicerar. Mottagaren ska inte kunna skilja AI:n från dig.</p></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><h3>Dashboard & kontroll</h3><p>Full överblick. Stäng av, justera eller ta över vilken konversation som helst — när som helst.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="how-header">
+      <div class="section-label">Så funkar det</div>
+      <h2 class="section-heading">Igång på 15 minuter</h2>
+      <p class="section-desc">Ingen teknisk setup. Du pratar, vi lyssnar, Leadr lär sig.</p>
+    </div>
+    <div class="steps-track">
+      <div class="step"><div class="step-num">1</div><h4>Kort uppstart</h4><p>15 min samtal där vi lär oss din ton och dina preferenser.</p></div>
+      <div class="step"><div class="step-num">2</div><h4>AI:n kalibreras</h4><p>Vi anpassar Leadr efter ditt varumärke. Du godkänner tonen innan något skickas.</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Aktivera Leadr AI-assistenten</h4><p>Ladda upp kundlistor, importera leads, bevaka Hemnet-annons.</p></div>
+      <div class="step"><div class="step-num">4</div><h4>Du fokuserar på avslut</h4><p>Leadr sköter dialogen, du sköter handslaget. Fler affärer, bättre resultat.</p></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- SMS INSIGHT -->
+<section class="sms-insight" style="padding:36px 0;text-align:center;">
+  <div class="container" style="max-width:960px;">
+    <p style="font-size:16px !important;color:#B0B0C8 !important;line-height:1.8 !important;font-weight:400 !important;font-family:'Satoshi',sans-serif !important;font-style:italic !important;max-width:none !important;">"Forskning visar att människor svarar ärligare, snabbare och mer spontant via SMS — 95% svarar inom 3 minuter.<br>Leadr utnyttjar detta för att ge dig tydligare besked och snabbare avslut."</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label">Priser</div>
+      <h2 class="section-heading">En extra affär per kvartal<br>betalar Leadr 10× om</h2>
+      <p class="section-desc">Alla planer inkluderar fri onboarding och personlig tonkalibrering. Avgift för SMS-trafik (0,40 kr/SMS) tillkommer. Alla priser ex moms.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="p-card">
+        <div class="p-badge" style="background:var(--lime);color:#08080D;">Prova gratis</div>
+        <div class="p-tier">Start</div>
+        <div class="p-price"><span class="p-amount">0</span><span class="p-per">kr/mån per användare</span></div>
+        <p class="p-desc">Prova GRATIS 1 månad. Perfekt för att testa automatiserad uppföljning.</p>
+        <ul class="p-features"><li>Köpar- &amp; Sälj-agent (SMS)</li><li>Upp till max 50 leads/mån</li><li>Visningsbokning + påminnelser</li><li>Budbevakning</li><li>Dokument utskick</li><li>Anpassad tonprofil</li><li>Kalender-integration</li><li>Dashboard med överblick</li></ul>
+        <a href="javascript:void(0)" class="p-btn p-btn-outline" data-modal="Start">Kom igång gratis</a>
+      </div>
+      <div class="p-card pop">
+        <div class="p-badge">Populärast</div>
+        <div class="p-tier">Pro</div>
+        <div class="p-price"><span class="p-amount">999</span><span class="p-per">kr/mån per användare</span></div>
+        <p class="p-desc">6 månader. Full automation och maximal pipeline.</p>
+        <ul class="p-features"><li>Köpar- &amp; Sälj-agent</li><li>Obegränsade leads</li><li>Visningsbokning + påminnelser</li><li>Budbevakning</li><li>Dokument utskick</li><li>Anpassad tonprofil</li><li>Kalender-integration</li><li>Prioriterad support</li><li>Dashboard med överblick</li></ul>
+        <a href="javascript:void(0)" class="p-btn p-btn-fill" data-modal="Pro">Välj Pro</a>
+      </div>
+      <div class="p-card">
+        <div class="p-tier">Kontor</div>
+        <div class="p-price"><span class="p-amount">2&nbsp;499</span><span class="p-per">kr/mån · upp till 10 användare</span></div>
+        <p class="p-desc">Hela kontoret på samma plattform.</p>
+        <ul class="p-features"><li>Allt i Pro</li><li>Flera mäklarprofiler</li><li>Dedikerad kontaktperson</li></ul>
+        <a href="javascript:void(0)" class="p-btn p-btn-outline" data-modal="Kontor">Kontakta oss</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-label">Vanliga frågor</div>
+      <h2 class="section-heading">Undrar du något?</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q">Kan mottagaren se att det är AI?<svg class="faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><p>Nej — det är hela poängen. Leadr anpassas efter din personliga ton, dina ordval och ditt kommunikationssätt. Du godkänner tonen innan ett enda meddelande skickas.</p></div></div>
+      <div class="faq-item"><button class="faq-q">Fungerar det med Vitec eller FasAd?<svg class="faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><p>Ja. I startfasen importerar du leads via CSV eller Hemnet-länk. Full Vitec-API-integration rullas ut löpande.</p></div></div>
+      <div class="faq-item"><button class="faq-q">Hur hanteras GDPR och personuppgifter?<svg class="faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><p>All data lagras inom EU. Samtycke hanteras korrekt och vi följer Datainspektionens riktlinjer för automatiserad kommunikation.</p></div></div>
+      <div class="faq-item"><button class="faq-q">Vad händer om AI:n gör fel?<svg class="faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><p>Du har full kontroll. Granska, pausa eller ta över vilken konversation som helst. AI:n eskalerar automatiskt vid känsliga frågor.</p></div></div>
+      <div class="faq-item"><button class="faq-q">Hur snabbt kan jag komma igång?<svg class="faq-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-a"><p>15 minuter. Kort uppstartssamtal, leads kopplas in och Leadr börjar jobba direkt.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>10x resurser utan att jobba en 1 timme extra!</h2>
+      <p>Testa Leadr kostnadsfritt. Ingen bindning, ingen hake. Du testar, du bedömer, du bestämmer.</p>
+      <a href="javascript:void(0)" class="btn" data-modal>
+        Registrera kontoret
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTRATION MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Stäng">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="modal-header">
+      <div class="modal-icon">L</div>
+      <h3 class="modal-title">Registrera kontoret</h3>
+      <p class="modal-desc">Fyll i nedan så kontaktar vi dig inom 24h för uppstart.</p>
+    </div>
+    <form class="modal-form" id="modalForm">
+      <input type="hidden" id="formPlan" name="plan" value="">
+      <div class="form-group">
+        <label for="formName">Ditt namn</label>
+        <input type="text" id="formName" name="name" placeholder="Anna Svensson" required>
+      </div>
+      <div class="form-group">
+        <label for="formOffice">Kontor / byrå</label>
+        <input type="text" id="formOffice" name="office" placeholder="Fastighetsbyrån Örebro">
+      </div>
+      <div class="form-group">
+        <label for="formEmail">E-post</label>
+        <input type="email" id="formEmail" name="email" placeholder="anna@kontoret.se" required>
+      </div>
+      <div class="form-group">
+        <label for="formPhone">Telefon</label>
+        <input type="tel" id="formPhone" name="phone" placeholder="070-123 45 67" required>
+      </div>
+      <div class="form-group">
+        <label for="formPlanSelect">Önskad plan</label>
+        <select id="formPlanSelect" name="plan_select" style="font-family:var(--font-body);font-size:16px;font-weight:500;color:#FFFFFF;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 18px;outline:none;transition:all 0.25s;-webkit-appearance:none;appearance:none;cursor:pointer;">
+          <option value="" style="background:#0F0F18;">Välj plan...</option>
+          <option value="Start (Gratis)" style="background:#0F0F18;">Start — Gratis 1 månad</option>
+          <option value="Pro (999 kr/mån)" style="background:#0F0F18;">Pro — 999 kr/mån</option>
+          <option value="Kontor (2 499 kr/mån)" style="background:#0F0F18;">Kontor — 2 499 kr/mån</option>
+        </select>
+      </div>
+      <button type="submit" class="form-submit" id="formBtn">
+        <span id="btnText">Skicka — vi hör av oss!</span>
+        <span id="btnLoader" style="display:none;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </span>
+      </button>
+    </form>
+    <div class="modal-success" id="modalSuccess" style="display:none;">
+      <div class="success-check">✓</div>
+      <h3>Tack för din registrering <span id="successOffice"></span>!</h3>
+      <p>Vi återkommer inom 24 timmar till din mail med nästa steg.</p>
+    </div>
+    <p class="modal-footer-text">Ingen bindning · Kostnadsfritt · GDPR-compliant</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner" style="flex-direction:column;gap:12px;align-items:center;">
+    <span class="footer-copy">© 2026 Leadr</span>
+    <ul class="footer-links" style="flex-wrap:wrap;justify-content:center;gap:16px 28px;">
+      <li><a href="https://yabado.se/integritetsvillkor-leader/">Integritetspolicy</a></li>
+      <li><a href="https://yabado.se/villkor-leadr/">Villkor</a></li>
+      <li><a href="#" id="footerContact">Kontakt</a></li>
+      <li><a href="https://yabado.se/integritetsvillkor-leader/">GDPR-compliant</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Footer contact link
+  var fc=document.getElementById('footerContact');
+  if(fc)fc.addEventListener('click',function(e){e.preventDefault();window.location='mai'+'lto:'+'joakim.yabado'+'@'+'gmail.com';});
+
+  // Nav scroll — disabled (using WP nav)
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(function(b){
+    b.addEventListener('click',function(){
+      var item=b.parentElement;
+      var isOpen=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(x){x.classList.remove('open');});
+      if(!isOpen)item.classList.add('open');
+    });
+  });
+
+  // Smooth scroll (skip modal triggers)
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(a.hasAttribute('data-modal'))return;
+      var href=a.getAttribute('href');
+      if(!href||href==='#')return;
+      e.preventDefault();
+      var t=document.querySelector(href);
+      if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+
+  // ── MODAL ──
+  var modal=document.getElementById('modal');
+
+  window.openModal=function(plan){
+    if(plan)document.getElementById('formPlan').value=plan;
+    // Pre-fill select based on plan name
+    var sel=document.getElementById('formPlanSelect');
+    if(plan&&sel){
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].value.indexOf(plan)>-1){sel.selectedIndex=i;break;}
+      }
+    }
+    modal.classList.add('open');
+    document.body.style.overflow='hidden';
+    setTimeout(function(){document.getElementById('formName').focus();},400);
+  };
+
+  window.closeModal=function(){
+    modal.classList.remove('open');
+    document.body.style.overflow='';
+  };
+
+  // Bind ALL [data-modal] elements in capture phase
+  document.addEventListener('click',function(e){
+    var trigger=e.target.closest('[data-modal]');
+    if(trigger){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var plan=trigger.getAttribute('data-modal');
+      window.openModal(plan||'');
+    }
+  },true);
+
+  // Close modal on overlay click
+  modal.addEventListener('click',function(e){
+    if(e.target===modal)window.closeModal();
+  });
+
+  // Close button
+  document.getElementById('modalClose').addEventListener('click',function(){
+    window.closeModal();
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')window.closeModal();
+  });
+
+  // Build email dynamically to avoid Cloudflare obfuscation
+  var emailAddr=['joakim','leadr.se'].join('@');
+
+  // Formspree endpoint — replace YOUR_FORM_ID with your actual Formspree form ID
+  var formspreeURL='https://formspree.io/f/mnjbwgep';
+
+  // Form submit
+  document.getElementById('modalForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=document.getElementById('formBtn');
+    var txt=document.getElementById('btnText');
+    var ldr=document.getElementById('btnLoader');
+    btn.classList.add('loading');
+    txt.style.display='none';
+    ldr.style.display='inline-flex';
+
+    var data={
+      name: document.getElementById('formName').value,
+      office: document.getElementById('formOffice').value,
+      email: document.getElementById('formEmail').value,
+      phone: document.getElementById('formPhone').value,
+      plan: document.getElementById('formPlanSelect').value||document.getElementById('formPlan').value||'Ej vald'
+    };
+
+    fetch(formspreeURL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(data)
+    }).then(function(res){
+      if(res.ok){
+        var officeName=document.getElementById('formOffice').value;
+        document.getElementById('successOffice').textContent=officeName?officeName:'';
+        document.getElementById('modalForm').style.display='none';
+        document.getElementById('modalSuccess').style.display='block';
+        document.querySelector('.modal-footer-text').style.display='none';
+      } else {
+        // Fallback till mailto om Formspree misslyckas
+        var subj=encodeURIComponent('Ny registrering - Leadr'+(data.plan!=='Ej vald'?' ('+data.plan+')':''));
+        var bod=encodeURIComponent('Namn: '+data.name+'\nKontor: '+data.office+'\nE-post: '+data.email+'\nTelefon: '+data.phone+'\nPlan: '+data.plan);
+        window.open('mai'+'lto:'+emailAddr+'?subject='+subj+'&body='+bod,'_blank');
+        document.getElementById('modalForm').style.display='none';
+        document.getElementById('modalSuccess').style.display='block';
+        document.querySelector('.modal-footer-text').style.display='none';
+      }
+    }).catch(function(){
+      // Fallback till mailto vid nätverksfel
+      var subj=encodeURIComponent('Ny registrering - Leadr');
+      var bod=encodeURIComponent('Namn: '+data.name+'\nKontor: '+data.office+'\nE-post: '+data.email+'\nTelefon: '+data.phone+'\nPlan: '+data.plan);
+      window.open('mai'+'lto:'+emailAddr+'?subject='+subj+'&body='+bod,'_blank');
+      document.getElementById('modalForm').style.display='none';
+      document.getElementById('modalSuccess').style.display='block';
+      document.querySelector('.modal-footer-text').style.display='none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
